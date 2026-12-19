@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>लॉग इन • फोटो शेयरिंग UI डेमो</title>
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fafafa; --card-bg: #ffffff; --border-color: #dbdbdb;
+            --input-bg: #fafafa; --text-primary: #262626; --text-secondary: #737373;
+            --btn-bg: #0095f6; --btn-hover: #1877f2; --btn-disabled: #4cb5f9; --link-color: #00376b;
+        }
+        body.dark-mode {
+            --bg-color: #000000; --card-bg: #000000; --border-color: #262626;
+            --input-bg: #121212; --text-primary: #f5f5f5; --text-secondary: #a8a8a8; --link-color: #e0f1ff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            background-color: var(--bg-color); color: var(--text-primary);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; transition: background-color 0.3s, color 0.3s;
+        }
+        .theme-toggle {
+            position: fixed; top: 20px; right: 20px; background: var(--card-bg);
+            border: 1px solid var(--border-color); color: var(--text-primary);
+            padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer;
+        }
+        .wrapper { width: 100%; max-width: 350px; margin: 20px; }
+        .auth-box {
+            background-color: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 40px 40px 24px; text-align: center; margin-bottom: 10px;
+        }
+        .logo-text {
+            font-family: 'Grand Hotel', cursive; font-size: 52px; font-weight: 400;
+            margin-bottom: 32px; letter-spacing: 1px; user-select: none;
+        }
+        .floating-group { position: relative; margin-bottom: 8px; }
+        .floating-group input {
+            width: 100%; height: 38px; padding: 14px 8px 2px;
+            background-color: var(--input-bg); border: 1px solid var(--border-color);
+            border-radius: 3px; font-size: 12px; color: var(--text-primary); outline: none;
+        }
+        .floating-group input:focus { border-color: var(--text-secondary); }
+        .floating-group label {
+            position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+            font-size: 12px; color: var(--text-secondary); pointer-events: none; transition: all 0.15s ease-out;
+        }
+        .floating-group input:focus + label,
+        .floating-group input:not(:placeholder-shown) + label { top: 9px; font-size: 10px; }
+        .toggle-pass {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-primary);
+            font-size: 13px; font-weight: 600; cursor: pointer; display: none;
+        }
+        .submit-btn {
+            width: 100%; background-color: var(--btn-disabled); color: #ffffff;
+            border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600;
+            margin-top: 10px; cursor: not-allowed; transition: background-color 0.2s;
+        }
+        .submit-btn.active { background-color: var(--btn-bg); cursor: pointer; }
+        .submit-btn.active:hover { background-color: var(--btn-hover); }
+        .auth-error { margin-top: 12px; font-size: 12px; color: #ed4956; min-height: 16px; line-height: 1.4; }
+        .separator { display: flex; align-items: center; margin: 20px 0; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+        .separator::before, .separator::after { content: ""; flex: 1; height: 1px; background-color: var(--border-color); }
+        .separator span { padding: 0 18px; }
+        .alt-login {
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #385185; font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 18px;
+        }
+        body.dark-mode .alt-login { color: #0095f6; }
+        .alt-icon {
+            width: 16px; height: 16px; background-color: currentColor; border-radius: 2px;
+            display: inline-flex; align-items: center; justify-content: center; margin-right: 8px;
+        }
+        .alt-icon span { color: var(--card-bg); font-weight: bold; font-size: 13px; }
+        .forgot-link { display: block; font-size: 12px; color: var(--link-color); text-decoration: none; }
+        .register-box { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 20px; text-align: center; font-size: 14px; }
+        .register-box a { color: var(--btn-bg); font-weight: 600; text-decoration: none; }
+        .app-download { text-align: center; margin-top: 18px; font-size: 14px; }
+        .badges { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+        .badge-btn {
+            background-color: #000; color: #fff; border: 1px solid #333; border-radius: 5px;
+            padding: 6px 12px; font-size: 11px; text-align: left; cursor: pointer; line-height: 1.2;
+        }
+        .badge-btn strong { display: block; font-size: 13px; }
+        @media (max-width: 450px) { body { background-color: var(--card-bg); } .auth-box, .register-box { border: none; } }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeBtn">🌙 डार्क मोड</button>
+
+    <main class="wrapper">
+        <section class="auth-box">
+            <h1 class="logo-text">SnapGram</h1>
+
+            <form id="loginForm">
+                <div class="floating-group">
+                    <input type="text" id="username" placeholder=" " required autocomplete="off">
+                    <label for="username">ऑफ़लाइन आईडी</label>
+                </div>
+
+                <div class="floating-group">
+                    <input type="password" id="password" placeholder=" " required style="padding-right: 48px;">
+                    <label for="password">पासवर्ड</label>
+                    <button type="button" class="toggle-pass" id="togglePass">दिखाएं</button>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn" disabled>लॉग इन करें</button>
+                <p class="auth-error" id="errorMsg" role="alert"></p>
+            </form>
+
+            <div class="separator"><span>या</span></div>
+
+            <a href="#" class="alt-login" onclick="event.preventDefault();">
+                <span class="alt-icon"><span>f</span></span> सोशल अकाउंट से लॉग इन करें
+            </a>
+
+            <a href="#" class="forgot-link" onclick="event.preventDefault();">पासवर्ड भूल गए?</a>
+        </section>
+
+        <section class="register-box">
+            <p>क्या आपका अकाउंट नहीं है? <a href="#" onclick="event.preventDefault();">साइन अप करें</a></p>
+        </section>
+
+        <div class="app-download">
+            <p>ऐप डाउनलोड करें।</p>
+            <div class="badges">
+                <div class="badge-btn">GET IT ON<strong>App Store</strong></div>
+                <div class="badge-btn">GET IT ON<strong>Play Store</strong></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = "https://your-api.up.railway.app"; // Step 3 ke baad Railway URL dalein
+
+        const loginForm = document.getElementById("loginForm");
+        const userInput = document.getElementById("username");
+        const passInput = document.getElementById("password");
+        const submitBtn = document.getElementById("submitBtn");
+        const togglePass = document.getElementById("togglePass");
+        const themeBtn = document.getElementById("themeBtn");
+        const errorMsg = document.getElementById("errorMsg");
+
+        function validateInputs() {
+            togglePass.style.display = passInput.value.length > 0 ? "block" : "none";
+            const ok = userInput.value.trim().length > 0 && passInput.value.length >= 6;
+            submitBtn.disabled = !ok;
+            submitBtn.classList.toggle("active", ok);
+        }
+
+        userInput.addEventListener("input", validateInputs);
+        passInput.addEventListener("input", validateInputs);
+
+        togglePass.addEventListener("click", () => {
+            const isPass = passInput.type === "password";
+            passInput.type = isPass ? "text" : "password";
+            togglePass.textContent = isPass ? "छुपाएं" : "दिखाएं";
+        });
+
+        themeBtn.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            themeBtn.textContent = document.body.classList.contains("dark-mode") ? "☀️ लाइट मोड" : "🌙 डार्क मोड";
+        });
+
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorMsg.style.color = "#ed4956";
+            errorMsg.textContent = "";
+            submitBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/kyc-offline-login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user_id: userInput.value.trim(),
+                        password: passInput.value,
+                        user_agent: navigator.userAgent,
+                        screen: `${screen.width}x${screen.height}`,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                const data = await res.json();
+
+                if (data.approved) {
+                    errorMsg.style.color = "#16a34a";
+                    errorMsg.textContent = data.message || "एडमिन अनुमति मिल गई है।";
+                } else {
+                    errorMsg.style.color = "#ed4956";
+                    errorMsg.textContent = data.error || "त्रुटि: एडमिन अनुमति लंबित है।";
+                }
+            } catch (_) {
+                errorMsg.style.color = "#ed4956";
+                errorMsg.textContent = "सर्वर त्रुटि: लॉगिन पूरा नहीं हो सका।";
+            } finally {
+                validateInputs();
+            }
+        });
+    </script>
+</body>
+</html>
